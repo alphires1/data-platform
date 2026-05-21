@@ -1,0 +1,74 @@
+{
+  "users": [
+    {
+      "username": "root",
+      "password": "150972",
+      "email": "root@example.com",
+      "role": "admin",
+      "created_at": "2026-05-21T02:01:41.123456"
+    },
+    {
+      "username": "曹中培",
+      "password": "123456",
+      "email": "caozhongpei@example.com",
+      "role": "admin",
+      "created_at": "2026-05-22T01:30:00"
+    },
+    {
+      "username": "陆凯",
+      "password": "123456",
+      "email": "lukai@example.com",
+      "role": "admin",
+      "created_at": "2026-05-22T01:30:00"
+    },
+    {
+      "username": "张梦月",
+      "password": "123456",
+      "email": "zhangmengyue@example.com",
+      "role": "admin",
+      "created_at": "2026-05-22T01:30:00"
+    },
+    {
+      "username": "胡云鹏",
+      "password": "123456",
+      "email": "huyunpeng@example.com",
+      "role": "admin",
+      "created_at": "2026-05-22T01:30:00"
+    },
+    {
+      "username": "崔立民",
+      "password": "123456",
+      "email": "cuilimin@example.com",
+      "role": "admin",
+      "created_at": "2026-05-22T01:30:00"
+    },
+    {
+      "username": "张姗姗",
+      "password": "123456",
+      "email": "zhangshanshan@example.com",
+      "role": "admin",
+      "created_at": "2026-05-22T01:30:00"
+    },
+    {
+      "username": "韩威",
+      "password": "123456",
+      "email": "hanwei@example.com",
+      "role": "admin",
+      "created_at": "2026-05-22T01:30:00"
+    },
+    {
+      "username": "潘运宝",
+      "password": "123456",
+      "email": "panyunbao@example.com",
+      "role": "admin",
+      "created_at": "2026-05-22T01:30:00"
+    },
+    {
+      "username": "刘彬彬",
+      "password": "123456",
+      "email": "",
+      "role": "user",
+      "created_at": "2026-05-22T01:47:21.503502"
+    }
+  ]
+}

@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数据平台 - 欢迎</title>
+    <!-- 配置文件 -->
+    <script src="js/config.js"></script>
+    <!-- Tailwind CSS v3 -->
+    <script src="resource/tailwind.min.js"></script>
+    <!-- Font Awesome -->
+    <link href="resource/fonts/font-awesome.min.css" rel="stylesheet">
+    <!-- 统一的 Tailwind 配置 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1a56db',
+                        secondary: '#9333ea',
+                        success: '#10b981',
+                        warning: '#f59e0b',
+                        danger: '#ef4444',
+                        dark: '#0f172a',
+                        light: '#f8fafc'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-in-out',
+                        'slide-up': 'slideUp 0.5s ease-in-out',
+                        'slide-in-left': 'slideInLeft 0.5s ease-in-out',
+                        'slide-in-right': 'slideInRight 0.5s ease-in-out',
+                        'pulse-slow': 'pulse 3s infinite',
+                        'bounce-in': 'bounceIn 0.6s ease-out',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(30px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' },
+                        },
+                        slideInLeft: {
+                            '0%': { transform: 'translateX(-30px)', opacity: '0' },
+                            '100%': { transform: 'translateX(0)', opacity: '1' },
+                        },
+                        slideInRight: {
+                            '0%': { transform: 'translateX(30px)', opacity: '0' },
+                            '100%': { transform: 'translateX(0)', opacity: '1' },
+                        },
+                        bounceIn: {
+                            '0%': { transform: 'scale(0.3)', opacity: '0' },
+                            '50%': { transform: 'scale(1.05)' },
+                            '70%': { transform: 'scale(0.9)' },
+                            '100%': { transform: 'scale(1)', opacity: '1' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .bg-gradient-welcome {
+                background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 50%, #9333ea 100%);
+            }
+            .card-hover {
+                @apply hover:shadow-xl hover:-translate-y-1 transition-all duration-300 cursor-pointer;
+            }
+            .module-card {
+                @apply bg-white rounded-2xl shadow-lg p-6 card-hover border border-gray-100;
+            }
+            .module-icon {
+                @apply w-14 h-14 rounded-xl flex items-center justify-center text-2xl mb-4;
+            }
+            .user-avatar {
+                @apply w-16 h-16 rounded-full bg-gradient-to-br from-blue-400 to-purple-500 flex items-center justify-center text-white text-2xl font-bold shadow-lg;
+            }
+        }
+    </style>
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+</head>
+<body class="min-h-screen bg-gray-50">
+    <!-- 顶部导航栏 -->
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- 品牌标志 -->
+                <div class="flex items-center">
+                    <i class="fa fa-line-chart text-2xl text-primary mr-2"></i>
+                    <span class="text-xl font-bold text-gray-800">数据平台</span>
+                </div>
+
+                <!-- 用户信息 -->
+                <div class="flex items-center space-x-4">
+                    <div class="hidden md:flex items-center">
+                        <span class="text-sm text-gray-600 mr-2">欢迎回来，</span>
+                        <span class="text-sm font-medium text-gray-800" id="usernameDisplay">管理员</span>
+                    </div>
+                    <button id="logoutBtn" class="flex items-center px-3 py-2 text-gray-600 hover:text-danger hover:bg-red-50 rounded-lg transition-colors">
+                        <i class="fa fa-sign-out mr-1"></i>
+                        <span class="hidden sm:inline">退出登录</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- 欢迎区域 -->
+        <div class="bg-gradient-welcome rounded-3xl p-8 md:p-12 text-white mb-8 animate-fade-in">
+            <div class="flex flex-col md:flex-row items-center justify-between">
+                <div class="text-center md:text-left mb-6 md:mb-0">
+                    <h1 class="text-3xl md:text-4xl font-bold mb-3">欢迎回来！</h1>
+                    <p class="text-blue-100 text-lg">选择一个模块开始您的工作</p>
+                </div>
+                <div class="user-avatar animate-bounce-in">
+                    <span id="userInitial">A</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 功能模块区域 -->
+        <div class="mb-6">
+            <h2 class="text-xl font-bold text-gray-800 mb-2">功能模块</h2>
+            <p class="text-gray-600">点击下方卡片进入相应的功能模块</p>
+        </div>
+
+        <!-- 模块卡片网格 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <!-- 用户管理 -->
+            <div class="module-card animate-slide-up" style="animation-delay: 0.1s;" data-module="users">
+                <div class="module-icon bg-blue-100 text-blue-600">
+                    <i class="fa fa-users"></i>
+                </div>
+                <h3 class="text-lg font-semibold text-gray-800 mb-2">用户管理</h3>
+                <p class="text-gray-500 text-sm">管理系统用户、权限和角色</p>
+                <div class="mt-4 flex items-center text-primary text-sm">
+                    <span>查看详情</span>
+                    <i class="fa fa-arrow-right ml-2"></i>
+                </div>
+            </div>
+
+            <!-- 班表管理 -->
+            <div class="module-card animate-slide-up" style="animation-delay: 0.2s;" data-module="schedule">
+                <div class="module-icon bg-green-100 text-green-600">
+                    <i class="fa fa-calendar"></i>
+                </div>
+                <h3 class="text-lg font-semibold text-gray-800 mb-2" id="scheduleModuleTitle">班表管理</h3>
+                <p class="text-gray-500 text-sm" id="scheduleModuleDesc">管理员工排班和班次安排</p>
+                <div class="mt-4 flex items-center text-primary text-sm">
+                    <span id="scheduleModuleLink">查看详情</span>
+                    <i class="fa fa-arrow-right ml-2"></i>
+                </div>
+            </div>
+
+            <!-- 当日任务 -->
+            <div class="module-card animate-slide-up" style="animation-delay: 0.3s;" data-module="tasks">
+                <div class="module-icon bg-purple-100 text-purple-600">
+                    <i class="fa fa-list-checks"></i>
+                </div>
+                <h3 class="text-lg font-semibold text-gray-800 mb-2">当日任务</h3>
+                <p class="text-gray-500 text-sm">查看和管理今日待办任务</p>
+                <div class="mt-4 flex items-center text-primary text-sm">
+                    <span>查看详情</span>
+                    <i class="fa fa-arrow-right ml-2"></i>
+                </div>
+            </div>
+
+            <!-- 数据统计 -->
+            <div class="module-card animate-slide-up" style="animation-delay: 0.4s;" data-module="statistics">
+                <div class="module-icon bg-orange-100 text-orange-600">
+                    <i class="fa fa-bar-chart"></i>
+                </div>
+                <h3 class="text-lg font-semibold text-gray-800 mb-2">数据统计</h3>
+                <p class="text-gray-500 text-sm">查看当月已完成数据统计</p>
+                <div class="mt-4 flex items-center text-primary text-sm">
+                    <span>查看详情</span>
+                    <i class="fa fa-arrow-right ml-2"></i>
+                </div>
+            </div>
+
+            <!-- 通知中心 -->
+            <div class="module-card animate-slide-up" style="animation-delay: 0.5s;" data-module="notifications">
+                <div class="module-icon bg-red-100 text-red-600">
+                    <i class="fa fa-bell"></i>
+                </div>
+                <h3 class="text-lg font-semibold text-gray-800 mb-2">通知中心</h3>
+                <p class="text-gray-500 text-sm">查看系统通知和消息提醒</p>
+                <div class="mt-4 flex items-center text-primary text-sm">
+                    <span>查看详情</span>
+                    <i class="fa fa-arrow-right ml-2"></i>
+                </div>
+            </div>
+
+            <!-- 系统设置 -->
+            <div class="module-card animate-slide-up" style="animation-delay: 0.6s;" data-module="settings">
+                <div class="module-icon bg-gray-100 text-gray-600">
+                    <i class="fa fa-cog"></i>
+                </div>
+                <h3 class="text-lg font-semibold text-gray-800 mb-2">系统设置</h3>
+                <p class="text-gray-500 text-sm">配置系统参数和个人偏好</p>
+                <div class="mt-4 flex items-center text-primary text-sm">
+                    <span>查看详情</span>
+                    <i class="fa fa-arrow-right ml-2"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- 快捷操作区域 -->
+        <div class="mt-8 bg-white rounded-2xl shadow-lg p-6 animate-slide-up" style="animation-delay: 0.7s;">
+            <h2 class="text-lg font-semibold text-gray-800 mb-4">快捷操作</h2>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <button class="flex items-center justify-center px-4 py-3 bg-blue-50 hover:bg-blue-100 text-blue-600 rounded-xl transition-colors">
+                    <i class="fa fa-download mr-2"></i>
+                    <span class="text-sm">导出数据</span>
+                </button>
+                <button class="flex items-center justify-center px-4 py-3 bg-green-50 hover:bg-green-100 text-green-600 rounded-xl transition-colors">
+                    <i class="fa fa-refresh mr-2"></i>
+                    <span class="text-sm">刷新数据</span>
+                </button>
+                <button class="flex items-center justify-center px-4 py-3 bg-purple-50 hover:bg-purple-100 text-purple-600 rounded-xl transition-colors">
+                    <i class="fa fa-upload mr-2"></i>
+                    <span class="text-sm">上传文件</span>
+                </button>
+                <button class="flex items-center justify-center px-4 py-3 bg-orange-50 hover:bg-orange-100 text-orange-600 rounded-xl transition-colors">
+                    <i class="fa fa-print mr-2"></i>
+                    <span class="text-sm">打印报表</span>
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-white border-t border-gray-200 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="flex flex-col md:flex-row items-center justify-between">
+                <p class="text-sm text-gray-500">© 2026 数据平台. 保留所有权利.</p>
+                <div class="flex items-center space-x-4 mt-4 md:mt-0">
+                    <a href="#" class="text-sm text-gray-500 hover:text-primary">帮助中心</a>
+                    <a href="#" class="text-sm text-gray-500 hover:text-primary">隐私政策</a>
+                    <a href="#" class="text-sm text-gray-500 hover:text-primary">服务条款</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // 安全登出函数 - 清除存储并跳转到登录页面
+        function safeLogout() {
+            // 清除本地存储和会话存储
+            try {
+                localStorage.clear();
+            } catch (e) {
+                console.log('清除localStorage失败:', e);
+            }
+            try {
+                sessionStorage.clear();
+            } catch (e) {
+                console.log('清除sessionStorage失败:', e);
+            }
+
+            // 构建完整的登录页面URL
+            const baseUrl = window.location.origin + window.location.pathname.replace('dashboard.html', '');
+            const loginUrl = baseUrl + 'index.html?logout=1';
+
+            // 尝试多种方式跳转，确保在各种环境下都能正常工作
+            try {
+                // 首先尝试直接替换当前页面
+                window.location.replace(loginUrl);
+            } catch (e) {
+                console.log('replace失败，尝试href:', e);
+                // 如果replace失败，尝试href
+                window.location.href = loginUrl;
+            }
+        }
+
+        // 等待DOM加载完成
+        document.addEventListener('DOMContentLoaded', function() {
+            // 从URL参数获取用户名
+            const urlParams = new URLSearchParams(window.location.search);
+            const username = urlParams.get('username') || '管理员';
+            const role = urlParams.get('role') || 'user';
+
+            // 根据角色更新班表模块显示
+            if (role === 'admin') {
+                document.getElementById('scheduleModuleTitle').textContent = '班表管理';
+                document.getElementById('scheduleModuleDesc').textContent = '管理员工排班和班次安排';
+                document.getElementById('scheduleModuleLink').textContent = '管理排班';
+            } else {
+                document.getElementById('scheduleModuleTitle').textContent = '班表查看';
+                document.getElementById('scheduleModuleDesc').textContent = '查看当月排班和出勤信息';
+                document.getElementById('scheduleModuleLink').textContent = '查看详情';
+            }
+
+            // 更新用户名显示
+            document.getElementById('usernameDisplay').textContent = username;
+
+            // 更新用户头像首字母
+            document.getElementById('userInitial').textContent = username.charAt(0).toUpperCase();
+
+            // 退出登录按钮事件
+            const logoutBtn = document.getElementById('logoutBtn');
+            logoutBtn.addEventListener('click', function() {
+                if (confirm('确定要退出登录吗？')) {
+                    safeLogout();
+                }
+            });
+
+            // 模块卡片点击事件
+            const moduleCards = document.querySelectorAll('.module-card');
+            moduleCards.forEach(card => {
+                card.addEventListener('click', function() {
+                    const module = this.dataset.module;
+                    const moduleName = this.querySelector('h3').textContent;
+
+                    // 根据不同模块进行跳转
+                    if (module === 'schedule') {
+                        // 班表模块 - 根据角色跳转不同页面
+                        const baseUrl = window.location.origin + window.location.pathname.replace('dashboard.html', '');
+                        if (role === 'admin') {
+                            window.location.href = baseUrl + 'schedule_admin.html?username=' + encodeURIComponent(username) + '&role=' + encodeURIComponent(role);
+                        } else {
+                            window.location.href = baseUrl + 'schedule.html?username=' + encodeURIComponent(username) + '&role=' + encodeURIComponent(role);
+                        }
+                    } else {
+                        alert(`即将进入「${moduleName}」模块\n\n模块标识: ${module}\n当前用户: ${username}\n用户角色: ${role === 'admin' ? '管理员' : '普通用户'}`);
+                    }
+                });
+            });
+
+            // 快捷操作按钮点击事件
+            const quickActions = document.querySelectorAll('footer button, .grid button');
+            quickActions.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const action = this.querySelector('span').textContent;
+                    alert(`「${action}」功能开发中...`);
+                });
+            });
+        });
+
+        // 防止通过浏览器后退按钮返回已登录状态
+        window.addEventListener('load', function() {
+            window.history.pushState(null, null, window.location.href);
+            window.addEventListener('popstate', function(event) {
+                // 如果用户尝试后退，强制跳转到登录页面
+                safeLogout();
+            });
+        });
+    </script>
+</body>
+</html>

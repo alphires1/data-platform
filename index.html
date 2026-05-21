@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数据平台 - 登录</title>
+    <!-- 禁止浏览器缓存 -->
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <!-- 配置文件 -->
+    <script src="js/config.js"></script>
+    <!-- Tailwind CSS v3 -->
+    <script src="resource/tailwind.min.js"></script>
+    <!-- Font Awesome -->
+    <link href="resource/fonts/font-awesome.min.css" rel="stylesheet">
+    <!-- 统一的 Tailwind 配置 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1a56db',
+                        secondary: '#9333ea',
+                        dark: '#0f172a',
+                        light: '#f8fafc'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-in-out',
+                        'slide-up': 'slideUp 0.5s ease-in-out',
+                        'pulse-slow': 'pulse 3s infinite',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(20px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .bg-gradient-primary {
+                background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            }
+            .bg-gradient-card {
+                background: rgba(255, 255, 255, 0.9);
+                backdrop-filter: blur(10px);
+                -webkit-backdrop-filter: blur(10px);
+            }
+            .text-shadow {
+                text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            }
+            .input-focus {
+                @apply focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-300;
+            }
+            .btn-hover {
+                @apply hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 bg-cover bg-center" style="background-image: url('resource/MainBG.png');">
+    <!-- 背景装饰 -->
+    <div class="fixed inset-0 z-0 overflow-hidden">
+        <div class="absolute -top-40 -right-40 w-80 h-80 bg-blue-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-pulse-slow"></div>
+        <div class="absolute -bottom-40 -left-40 w-80 h-80 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-pulse-slow" style="animation-delay: 1s;"></div>
+    </div>
+
+    <div class="relative z-10 w-full max-w-md">
+        <!-- 登录卡片 -->
+        <div class="bg-gradient-card rounded-xl shadow-2xl overflow-hidden animate-fade-in">
+            <!-- 卡片头部 -->
+            <div class="p-6 pb-0">
+                <div class="flex items-center justify-between">
+                    <h1 class="text-2xl font-bold text-gray-800 text-shadow">数据平台</h1>
+                    <span class="text-xs text-gray-500">Beta v1.0</span>
+                </div>
+                <p class="mt-1 text-sm text-gray-600">请登录以访问您的数据</p>
+            </div>
+
+            <!-- 登录表单 -->
+            <div class="p-6">
+                <form id="loginForm" class="space-y-4">
+                    <!-- 用户名输入 -->
+                    <div class="space-y-2">
+                        <label for="username" class="block text-sm font-medium text-gray-700">
+                            <i class="fa fa-user-circle-o mr-1"></i> 用户名
+                        </label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-500">
+                                <i class="fa fa-user"></i>
+                            </span>
+                            <input type="text" id="username" name="username"
+                                class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg shadow-sm input-focus"
+                                placeholder="请输入用户名" required>
+                        </div>
+                    </div>
+
+                    <!-- 密码输入 -->
+                    <div class="space-y-2">
+                        <label for="password" class="block text-sm font-medium text-gray-700">
+                            <i class="fa fa-lock mr-1"></i> 密码
+                        </label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-500">
+                                <i class="fa fa-lock"></i>
+                            </span>
+                            <input type="password" id="password" name="password"
+                                class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg shadow-sm input-focus"
+                                placeholder="请输入密码" required>
+                            <button type="button" id="togglePassword"
+                                class="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-500 hover:text-gray-700">
+                                <i class="fa fa-eye-slash"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 记住我和忘记密码 -->
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center">
+                            <input type="checkbox" id="remember" name="remember"
+                                class="h-4 w-4 text-primary focus:ring-primary border-gray-300 rounded">
+                            <label for="remember" class="ml-2 block text-sm text-gray-700">
+                                记住我
+                            </label>
+                        </div>
+                        <a href="register.html" class="text-sm text-primary hover:text-primary-dark">
+                            立即注册
+                        </a>
+                    </div>
+
+                    <!-- 登录按钮 -->
+                    <div>
+                        <button type="submit"
+                            class="w-full flex justify-center py-2 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-primary btn-hover">
+                            <i class="fa fa-sign-in mr-2"></i> 登录
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- 卡片底部 -->
+            <div class="px-6 py-4 bg-gray-50 bg-opacity-50 border-t border-gray-200">
+                <div class="text-center text-xs text-gray-500">
+                    <p>© 2026 数据平台. 保留所有权利.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 错误提示 -->
+        <div id="errorToast" class="fixed top-4 right-4 bg-red-500 text-white px-4 py-2 rounded-lg shadow-lg transform translate-x-full transition-transform duration-300 z-50 flex items-center">
+            <i class="fa fa-exclamation-circle mr-2"></i>
+            <span id="errorMessage">用户名或密码错误</span>
+        </div>
+    </div>
+
+    <script>
+        // 安全登录跳转函数
+        function safeLoginRedirect(url) {
+            // 清除浏览器历史记录
+            window.history.pushState(null, null, window.location.href);
+            window.addEventListener('popstate', function(event) {
+                window.history.pushState(null, null, window.location.href);
+            });
+
+            // 清除本地存储和会话存储
+            try {
+                localStorage.clear();
+            } catch (e) {
+                console.log('清除localStorage失败:', e);
+            }
+            try {
+                sessionStorage.clear();
+            } catch (e) {
+                console.log('清除sessionStorage失败:', e);
+            }
+
+            // 使用replace替换历史记录，防止后退到登录页
+            window.location.replace(url);
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const loginForm = document.getElementById('loginForm');
+            const usernameInput = document.getElementById('username');
+            const passwordInput = document.getElementById('password');
+            const togglePasswordBtn = document.getElementById('togglePassword');
+            const errorToast = document.getElementById('errorToast');
+            const errorMessage = document.getElementById('errorMessage');
+
+            togglePasswordBtn.addEventListener('click', function() {
+                const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+                passwordInput.setAttribute('type', type);
+                const icon = togglePasswordBtn.querySelector('i');
+                icon.classList.toggle('fa-eye');
+                icon.classList.toggle('fa-eye-slash');
+            });
+
+            function showError(message) {
+                errorMessage.textContent = message;
+                errorToast.classList.remove('translate-x-full');
+                setTimeout(() => {
+                    errorToast.classList.add('translate-x-full');
+                }, 3000);
+            }
+
+            loginForm.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                const username = usernameInput.value.trim();
+                const password = passwordInput.value.trim();
+
+                if (!username || !password) {
+                    showError('请输入用户名和密码');
+                    return;
+                }
+
+                try {
+                    const response = await fetch(window.AppConfig.getApiUrl('/api/login'), {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ username, password })
+                    });
+
+                    const data = await response.json();
+
+                    if (data.success) {
+                        const user = data.user;
+                        const url = `dashboard.html?username=${encodeURIComponent(user.username)}&role=${encodeURIComponent(user.role)}`;
+                        // 使用安全跳转，防止通过后退按钮返回登录页
+                        safeLoginRedirect(url);
+                    } else {
+                        showError(data.message || '用户名或密码错误');
+                        passwordInput.value = '';
+                        passwordInput.focus();
+                    }
+                } catch (error) {
+                    console.error('Error during login:', error);
+                    showError('登录失败，请检查服务器连接');
+                }
+            });
+
+            [usernameInput, passwordInput].forEach(input => {
+                input.addEventListener('focus', function() {
+                    this.parentElement.classList.add('scale-[1.02]');
+                    this.parentElement.style.transition = 'transform 0.2s ease';
+                });
+
+                input.addEventListener('blur', function() {
+                    this.parentElement.classList.remove('scale-[1.02]');
+                });
+            });
+
+            // 防止通过浏览器后退按钮返回已登录状态
+            window.history.pushState(null, null, window.location.href);
+            window.addEventListener('popstate', function(event) {
+                window.history.pushState(null, null, window.location.href);
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数据平台 - 班表管理</title>
+    <!-- 配置文件 -->
+    <script src="js/config.js"></script>
+    <!-- Tailwind CSS v3 -->
+    <script src="resource/tailwind.min.js"></script>
+    <!-- Font Awesome -->
+    <link href="resource/fonts/font-awesome.min.css" rel="stylesheet">
+    <!-- 统一的 Tailwind 配置 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1a56db',
+                        secondary: '#9333ea',
+                        success: '#10b981',
+                        warning: '#f59e0b',
+                        danger: '#ef4444',
+                        dark: '#0f172a',
+                        light: '#f8fafc'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-in-out',
+                        'slide-up': 'slideUp 0.5s ease-in-out',
+                        'slide-in-left': 'slideInLeft 0.5s ease-in-out',
+                        'pulse-slow': 'pulse 3s infinite',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(20px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' },
+                        },
+                        slideInLeft: {
+                            '0%': { transform: 'translateX(-20px)', opacity: '0' },
+                            '100%': { transform: 'translateX(0)', opacity: '1' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .bg-gradient-header {
+                background: linear-gradient(135deg, #0f766e 0%, #10b981 50%, #059669 100%);
+            }
+            .card-hover {
+                @apply hover:shadow-lg transition-all duration-300;
+            }
+            .shift-dvir {
+                @apply bg-green-100 text-green-800 border border-green-300;
+            }
+            .shift-dvir-lowercase {
+                @apply bg-green-50 text-green-600 border border-green-200;
+            }
+            .shift-dvir-evening {
+                @apply bg-emerald-100 text-emerald-800 border border-emerald-300;
+            }
+            .shift-dvir-half {
+                @apply bg-lime-100 text-lime-800 border border-lime-300;
+            }
+            .shift-electric {
+                @apply bg-blue-100 text-blue-800 border border-blue-300;
+            }
+            .shift-electric-half {
+                @apply bg-sky-100 text-sky-800 border border-sky-300;
+            }
+            .shift-rest {
+                @apply bg-gray-100 text-gray-600 border border-gray-300;
+            }
+            .shift-leave {
+                @apply bg-amber-100 text-amber-800 border border-amber-300;
+            }
+            .shift-sick {
+                @apply bg-red-100 text-red-800 border border-red-300;
+            }
+            .shift-logic {
+                @apply bg-purple-100 text-purple-800 border border-purple-300;
+            }
+            .shift-reply {
+                @apply bg-indigo-100 text-indigo-800 border border-indigo-300;
+            }
+            .today-cell {
+                @apply ring-2 ring-primary ring-offset-2;
+            }
+        }
+    </style>
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+</head>
+<body class="min-h-screen bg-gray-50">
+    <!-- 顶部导航栏 -->
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- 左侧导航 -->
+                <div class="flex items-center">
+                    <a href="#" id="backToDashboard" class="flex items-center text-gray-600 hover:text-primary transition-colors">
+                        <i class="fa fa-arrow-left mr-2"></i>
+                        <span>返回主页</span>
+                    </a>
+                    <div class="hidden md:flex items-center ml-8">
+                        <i class="fa fa-calendar text-2xl text-success mr-2"></i>
+                        <span class="text-xl font-bold text-gray-800">班表管理</span>
+                    </div>
+                </div>
+
+                <!-- 用户信息 -->
+                <div class="flex items-center space-x-4">
+                    <div class="hidden md:flex items-center">
+                        <span class="text-sm text-gray-600 mr-2">欢迎，</span>
+                        <span class="text-sm font-medium text-gray-800" id="usernameDisplay">用户</span>
+                    </div>
+                    <button id="logoutBtn" class="flex items-center px-3 py-2 text-gray-600 hover:text-danger hover:bg-red-50 rounded-lg transition-colors">
+                        <i class="fa fa-sign-out mr-1"></i>
+                        <span class="hidden sm:inline">退出登录</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- 页面标题区域 -->
+        <div class="bg-gradient-header rounded-2xl p-6 text-white mb-6 animate-fade-in">
+            <div class="flex flex-col md:flex-row items-center justify-between">
+                <div>
+                    <h1 class="text-2xl md:text-3xl font-bold mb-2" id="pageTitle">2026年5月 班表</h1>
+                    <p class="text-emerald-100" id="userInfo">正在加载用户信息...</p>
+                </div>
+                <div class="flex items-center space-x-4 mt-4 md:mt-0">
+                    <button id="prevMonth" class="px-4 py-2 bg-white/20 hover:bg-white/30 rounded-lg transition-colors">
+                        <i class="fa fa-chevron-left"></i>
+                    </button>
+                    <button id="nextMonth" class="px-4 py-2 bg-white/20 hover:bg-white/30 rounded-lg transition-colors">
+                        <i class="fa fa-chevron-right"></i>
+                    </button>
+                    <button id="todayBtn" class="px-4 py-2 bg-white text-success hover:bg-emerald-50 rounded-lg transition-colors">
+                        回到今天
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 加载状态 -->
+        <div id="loadingState" class="bg-white rounded-xl shadow-sm p-12 text-center animate-fade-in">
+            <div class="text-primary text-4xl mb-4">
+                <i class="fa fa-spinner fa-spin"></i>
+            </div>
+            <p class="text-gray-600">正在加载班表数据...</p>
+        </div>
+
+        <!-- 错误提示 -->
+        <div id="errorState" class="bg-white rounded-xl shadow-sm p-12 text-center hidden">
+            <div class="text-red-500 text-4xl mb-4">
+                <i class="fa fa-exclamation-triangle"></i>
+            </div>
+            <p class="text-gray-600 mb-4" id="errorMessage">加载失败</p>
+            <button id="retryBtn" class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary-dark transition-colors">
+                重新加载
+            </button>
+        </div>
+
+        <!-- 班表日历 -->
+        <div id="scheduleCalendar" class="bg-white rounded-xl shadow-sm overflow-hidden hidden animate-slide-up">
+            <!-- 星期标题 -->
+            <div class="grid grid-cols-7 bg-gray-50 border-b border-gray-200">
+                <div class="px-2 py-3 text-center text-sm font-medium text-gray-600">周一</div>
+                <div class="px-2 py-3 text-center text-sm font-medium text-gray-600">周二</div>
+                <div class="px-2 py-3 text-center text-sm font-medium text-gray-600">周三</div>
+                <div class="px-2 py-3 text-center text-sm font-medium text-gray-600">周四</div>
+                <div class="px-2 py-3 text-center text-sm font-medium text-gray-600">周五</div>
+                <div class="px-2 py-3 text-center text-sm font-medium text-gray-600">周六</div>
+                <div class="px-2 py-3 text-center text-sm font-medium text-gray-600">周日</div>
+            </div>
+
+            <!-- 日期格子 -->
+            <div id="calendarGrid" class="grid grid-cols-7">
+                <!-- 由JavaScript动态生成 -->
+            </div>
+        </div>
+
+        <!-- 统计信息 -->
+        <div id="statsInfo" class="mt-6 grid grid-cols-2 gap-4 hidden animate-slide-up" style="animation-delay: 0.2s;">
+            <div class="bg-white rounded-xl shadow-sm p-4">
+                <div class="flex items-center">
+                    <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center mr-3">
+                        <i class="fa fa-check-circle text-green-600"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-500">出勤天数</p>
+                        <p class="text-xl font-bold text-gray-800" id="workDays">0</p>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-white rounded-xl shadow-sm p-4">
+                <div class="flex items-center">
+                    <div class="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center mr-3">
+                        <i class="fa fa-bed text-gray-600"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-500">休息天数</p>
+                        <p class="text-xl font-bold text-gray-800" id="restDays">0</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-white border-t border-gray-200 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="text-center text-sm text-gray-500">
+                <p>© 2026 数据平台. 保留所有权利.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // 全局变量
+        let currentYear = 2026;
+        let currentMonth = 5; // 5月
+        let currentUsername = '';
+        let currentRole = '';
+        let scheduleData = null;
+
+        // 获取URL参数
+        function getUrlParams() {
+            const params = new URLSearchParams(window.location.search);
+            return {
+                username: params.get('username') || '',
+                role: params.get('role') || 'user'
+            };
+        }
+
+        // 安全登出函数
+        function safeLogout() {
+            try { localStorage.clear(); } catch (e) {}
+            try { sessionStorage.clear(); } catch (e) {}
+            const baseUrl = window.location.origin + window.location.pathname.replace('schedule.html', '');
+            window.location.replace(baseUrl + 'index.html?logout=1');
+        }
+
+        // 获取班次样式
+        function getShiftClass(shift) {
+            if (!shift) return 'bg-gray-50 text-gray-400';
+
+            const shiftLower = shift.toLowerCase();
+
+            if (shiftLower === 'dvir') return 'shift-dvir';
+            if (shiftLower === 'dv ir') return 'shift-dvir-lowercase';
+            if (shiftLower === '晚班dvir') return 'shift-dvir-evening';
+            if (shiftLower.includes('0.5dvir') || shiftLower.includes('dvir剔除')) return 'shift-dvir-half';
+
+            if (shiftLower === '电退') return 'shift-electric';
+            if (shiftLower.includes('0.5电退') || shiftLower.includes('电退剔除')) return 'shift-electric-half';
+
+            if (shiftLower === '休') return 'shift-rest';
+
+            if (shiftLower === '病假' || shiftLower.includes('假')) return 'shift-sick';
+            if (shiftLower.includes('dvir') && shiftLower.includes('剔除')) return 'shift-leave';
+
+            if (shiftLower === '逻辑定责') return 'shift-logic';
+            if (shiftLower === '一线回复') return 'shift-reply';
+
+            return 'bg-gray-100 text-gray-600';
+        }
+
+        // 格式化日期为API需要的格式
+        function formatDate(year, month, day) {
+            const date = new Date(year, month - 1, day);
+            const monthStr = String(month).padStart(2, '0');
+            const dayStr = String(day).padStart(2, '0');
+            return `${date.getFullYear()}-${monthStr}-${dayStr}`;
+        }
+
+        // 加载班表数据
+        async function loadScheduleData(username) {
+            try {
+                document.getElementById('loadingState').classList.remove('hidden');
+                document.getElementById('errorState').classList.add('hidden');
+                document.getElementById('scheduleCalendar').classList.add('hidden');
+                document.getElementById('statsInfo').classList.add('hidden');
+
+                const response = await fetch(`${window.AppConfig.getApiUrl('/api/schedule')}?username=${encodeURIComponent(username)}&year=${currentYear}&month=${currentMonth}`);
+                const data = await response.json();
+
+                if (data.success) {
+                    scheduleData = data.data;
+                    renderCalendar();
+                    updateStats();
+                    document.getElementById('loadingState').classList.add('hidden');
+                    document.getElementById('scheduleCalendar').classList.remove('hidden');
+                    document.getElementById('statsInfo').classList.remove('hidden');
+                } else {
+                    throw new Error(data.message || '加载班表失败');
+                }
+            } catch (error) {
+                console.error('加载班表失败:', error);
+                document.getElementById('loadingState').classList.add('hidden');
+                document.getElementById('errorState').classList.remove('hidden');
+                document.getElementById('errorMessage').textContent = error.message || '加载班表数据失败，请检查网络连接';
+            }
+        }
+
+        // 渲染日历
+        function renderCalendar() {
+            const calendarGrid = document.getElementById('calendarGrid');
+            calendarGrid.innerHTML = '';
+
+            // 获取当月第一天是周几（周一=0，周日=6）
+            const firstDay = new Date(currentYear, currentMonth - 1, 1);
+            let startDayOfWeek = firstDay.getDay() - 1;
+            if (startDayOfWeek < 0) startDayOfWeek = 6;
+
+            // 获取当月天数
+            const daysInMonth = new Date(currentYear, currentMonth, 0).getDate();
+
+            // 获取今天的日期
+            const today = new Date();
+            const isCurrentMonth = today.getFullYear() === currentYear && today.getMonth() + 1 === currentMonth;
+            const todayDate = today.getDate();
+
+            // 更新页面标题
+            document.getElementById('pageTitle').textContent = `${currentYear}年${currentMonth}月 班表`;
+
+            let dayCount = 1;
+            const totalCells = Math.ceil((startDayOfWeek + daysInMonth) / 7) * 7;
+
+            for (let i = 0; i < totalCells; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'min-h-[100px] border-b border-r border-gray-200 p-2';
+
+                if (i >= startDayOfWeek && dayCount <= daysInMonth) {
+                    const dateStr = formatDate(currentYear, currentMonth, dayCount);
+                    const shift = scheduleData.schedule[dateStr] || '';
+                    const shiftClass = getShiftClass(shift);
+                    const isToday = isCurrentMonth && dayCount === todayDate;
+
+                    let shiftDisplay = shift;
+                    if (shift.includes('dvir') || shift.includes('DVIR')) {
+                        if (shift.includes('剔除')) {
+                            shiftDisplay = shift.replace('dvir', 'dvir').replace('剔除', '\n剔除');
+                        } else if (shift.includes('0.5')) {
+                            shiftDisplay = '半天dvir';
+                        } else if (shift.includes('晚班')) {
+                            shiftDisplay = '晚班';
+                        } else {
+                            shiftDisplay = 'dvir';
+                        }
+                    }
+
+                    cell.innerHTML = `
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="text-sm font-medium ${isToday ? 'bg-primary text-white rounded-full w-7 h-7 flex items-center justify-center' : 'text-gray-700'}">
+                                ${dayCount}
+                            </span>
+                            ${isToday ? '<span class="text-xs text-primary font-medium">今天</span>' : ''}
+                        </div>
+                        <div class="mt-1">
+                            <span class="px-2 py-1 text-xs rounded block text-center ${shiftClass} ${isToday ? 'today-cell' : ''}">
+                                ${shiftDisplay || '-'}
+                            </span>
+                        </div>
+                    `;
+
+                    dayCount++;
+                } else {
+                    cell.className = 'min-h-[100px] bg-gray-50 border-b border-r border-gray-200';
+                }
+
+                // 周六周日特殊标记
+                if ((i + 1) % 7 === 0 || (i + 1) % 7 === 6) {
+                    cell.classList.add('bg-red-50');
+                }
+
+                calendarGrid.appendChild(cell);
+            }
+        }
+
+        // 更新统计信息
+        function updateStats() {
+            let workDays = 0;
+            let restDays = 0;
+
+            const today = new Date();
+            const isCurrentMonth = today.getFullYear() === currentYear && today.getMonth() + 1 === currentMonth;
+            const todayStr = today.toISOString().split('T')[0];
+
+            for (const [date, shift] of Object.entries(scheduleData.schedule)) {
+                const dateObj = new Date(date);
+                if (dateObj.getFullYear() === currentYear && dateObj.getMonth() + 1 === currentMonth) {
+                    if (isCurrentMonth && date > todayStr) {
+                        continue;
+                    }
+
+                    const shiftLower = (shift || '').toLowerCase();
+                    if (shiftLower.includes('dvir') || shiftLower === '电退') {
+                        if (!shiftLower.includes('剔除')) {
+                            workDays++;
+                        }
+                    } else if (shiftLower === '休') {
+                        restDays++;
+                    }
+                }
+            }
+
+            document.getElementById('workDays').textContent = workDays;
+            document.getElementById('restDays').textContent = restDays;
+        }
+
+        // 切换月份
+        function changeMonth(delta) {
+            currentMonth += delta;
+            if (currentMonth > 12) {
+                currentMonth = 1;
+                currentYear++;
+            } else if (currentMonth < 1) {
+                currentMonth = 12;
+                currentYear--;
+            }
+            loadScheduleData(currentUsername);
+        }
+
+        // 回到今天
+        function goToToday() {
+            const today = new Date();
+            currentYear = today.getFullYear();
+            currentMonth = today.getMonth() + 1;
+            loadScheduleData(currentUsername);
+        }
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            const params = getUrlParams();
+            currentUsername = params.username;
+            currentRole = params.role || 'user';
+
+            if (!currentUsername) {
+                window.location.replace('index.html');
+                return;
+            }
+
+            // 更新用户信息
+            document.getElementById('usernameDisplay').textContent = currentUsername;
+            document.getElementById('userInfo').textContent = `员工：${currentUsername} | ${params.role === 'admin' ? '管理员' : '普通用户'}`;
+
+            // 绑定返回主页事件
+            document.getElementById('backToDashboard').addEventListener('click', function(e) {
+                e.preventDefault();
+                const baseUrl = window.location.origin + window.location.pathname.replace('schedule.html', '');
+                window.location.href = baseUrl + 'dashboard.html?username=' + encodeURIComponent(currentUsername) + '&role=' + encodeURIComponent(currentRole);
+            });
+
+            // 加载班表数据
+            loadScheduleData(currentUsername);
+
+            // 绑定事件
+            document.getElementById('logoutBtn').addEventListener('click', function() {
+                if (confirm('确定要退出登录吗？')) {
+                    safeLogout();
+                }
+            });
+
+            document.getElementById('prevMonth').addEventListener('click', function() {
+                changeMonth(-1);
+            });
+
+            document.getElementById('nextMonth').addEventListener('click', function() {
+                changeMonth(1);
+            });
+
+            document.getElementById('todayBtn').addEventListener('click', function() {
+                goToToday();
+            });
+
+            document.getElementById('retryBtn').addEventListener('click', function() {
+                loadScheduleData(currentUsername);
+            });
+
+            // 防止通过浏览器后退按钮返回
+            window.history.pushState(null, null, window.location.href);
+            window.addEventListener('popstate', function() {
+                window.history.pushState(null, null, window.location.href);
+            });
+        });
+    </script>
+</body>
+</html>

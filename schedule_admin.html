@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>班表管理</title>
+    <!-- 配置文件 -->
+    <script src="js/config.js"></script>
+    <script src="resource/tailwind.min.js"></script>
+    <link rel="stylesheet" href="resource/fonts/font-awesome.min.css">
+    <script src="resource/echarts.min.js"></script>
+    <style>
+        @layer utilities {
+            .bg-gradient-header {
+                background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            }
+            .shift-dvir { @apply bg-green-100 text-green-800; }
+            .shift-electric { @apply bg-blue-100 text-blue-800; }
+            .shift-rest { @apply bg-gray-200 text-gray-600; }
+            .shift-leave { @apply bg-amber-100 text-amber-800; }
+            .shift-logic { @apply bg-purple-100 text-purple-800; }
+            .shift-resign { @apply bg-red-100 text-red-800; }
+            .today-header { @apply bg-primary text-white; }
+            .weekend-header { @apply bg-gray-100; }
+            .table-container {
+                width: 100%;
+                max-height: 400px;
+                overflow-x: auto;
+                overflow-y: auto;
+            }
+            .table-container::-webkit-scrollbar {
+                height: 8px;
+            }
+            .table-container::-webkit-scrollbar-track {
+                background: #f1f1f1;
+                border-radius: 4px;
+            }
+            .table-container::-webkit-scrollbar-thumb {
+                background: #888;
+                border-radius: 4px;
+            }
+            .table-container::-webkit-scrollbar-thumb:hover {
+                background: #555;
+            }
+        }
+    </style>
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+</head>
+<body class="min-h-screen bg-gray-50">
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-full mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center">
+                    <a href="#" id="backToDashboard" class="flex items-center text-gray-600 hover:text-primary transition-colors">
+                        <i class="fa fa-arrow-left mr-2"></i>
+                        <span>返回主页</span>
+                    </a>
+                    <div class="hidden md:flex items-center ml-8">
+                        <i class="fa fa-calendar text-2xl text-success mr-2"></i>
+                        <span class="text-xl font-bold text-gray-800">班表管理</span>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="hidden md:flex items-center">
+                        <span class="text-sm text-gray-600 mr-2">欢迎，</span>
+                        <span class="text-sm font-medium text-gray-800" id="usernameDisplay">管理员</span>
+                    </div>
+                    <button id="logoutBtn" class="flex items-center px-3 py-2 text-gray-600 hover:text-danger hover:bg-red-50 rounded-lg transition-colors">
+                        <i class="fa fa-sign-out mr-1"></i>
+                        <span class="hidden sm:inline">退出登录</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div class="bg-gradient-header rounded-2xl p-6 text-white mb-6">
+            <div class="flex flex-col md:flex-row items-center justify-between">
+                <div>
+                    <h1 class="text-2xl md:text-3xl font-bold mb-2" id="pageTitle">2026年5月 班表管理</h1>
+                    <p class="text-emerald-100" id="managerInfo">正在加载...</p>
+                </div>
+                <div class="flex items-center space-x-3 mt-4 md:mt-0">
+                    <button id="prevMonth" class="flex items-center px-3 py-2 bg-white/20 hover:bg-white/30 rounded-lg transition-colors">
+                        <i class="fa fa-chevron-left"></i>
+                    </button>
+                    <button id="todayBtn" class="flex items-center px-4 py-2 bg-white text-green-600 font-medium rounded-lg hover:bg-gray-100 transition-colors">
+                        <i class="fa fa-calendar mr-1"></i>
+                        回到今天
+                    </button>
+                    <button id="nextMonth" class="flex items-center px-3 py-2 bg-white/20 hover:bg-white/30 rounded-lg transition-colors">
+                        <i class="fa fa-chevron-right"></i>
+                    </button>
+                    <button id="saveBtn" class="flex items-center px-4 py-2 bg-orange-500 hover:bg-orange-600 font-medium rounded-lg transition-colors">
+                        <i class="fa fa-save mr-1"></i>
+                        保存修改
+                    </button>
+                    <button id="exportBtn" class="flex items-center px-4 py-2 bg-blue-500 hover:bg-blue-600 font-medium rounded-lg transition-colors">
+                        <i class="fa fa-download mr-1"></i>
+                        导出班表
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="loadingState" class="text-center py-12">
+            <div class="inline-block animate-spin rounded-full h-12 w-12 border-4 border-primary border-t-transparent"></div>
+            <p class="mt-4 text-gray-600">正在加载...</p>
+        </div>
+
+        <div id="errorState" class="hidden text-center py-12">
+            <div class="inline-block p-4 bg-red-100 rounded-full mb-4">
+                <i class="fa fa-exclamation-triangle text-4xl text-red-500"></i>
+            </div>
+            <p class="text-red-600 mb-4" id="errorMessage">加载失败</p>
+            <button id="retryBtn" class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors">
+                <i class="fa fa-refresh mr-1"></i>
+                重新加载
+            </button>
+        </div>
+
+        <div id="scheduleContainer" class="hidden">
+            <div class="bg-white rounded-xl shadow-sm overflow-hidden mb-6">
+                <div class="p-4 border-b border-gray-200 flex items-center justify-between">
+                    <h2 class="text-lg font-semibold text-gray-800" id="chartTitle">实际选择日期人员出勤</h2>
+                    <div class="flex items-center space-x-2">
+                        <label class="text-sm text-gray-600">选择日期:</label>
+                        <input type="date" id="chartDatePicker" class="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-500">
+                    </div>
+                </div>
+                <div id="shiftChart" class="h-[400px]"></div>
+            </div>
+            
+            <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+                <div class="p-4 border-b border-gray-200 flex items-center justify-between">
+                    <h2 class="text-lg font-semibold text-gray-800">管辖员工班表</h2>
+                    <span class="text-sm text-gray-500" id="employeeCount">在职: 0 人 | 离职: 0 人</span>
+                </div>
+                <div class="table-container">
+                    <table class="w-full border-collapse" id="scheduleTable">
+                        <thead id="tableHeader"></thead>
+                        <tbody id="tableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="saveSuccess" class="fixed bottom-4 right-4 hidden bg-green-500 text-white px-4 py-3 rounded-lg shadow-lg flex items-center">
+                <i class="fa fa-check-circle mr-2"></i>
+                <span>保存成功</span>
+            </div>
+
+            <div id="saveError" class="fixed bottom-4 right-4 hidden bg-red-500 text-white px-4 py-3 rounded-lg shadow-lg flex items-center">
+                <i class="fa fa-exclamation-circle mr-2"></i>
+                <span>保存失败</span>
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-white border-t border-gray-200 mt-8">
+        <div class="max-w-full mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <p class="text-center text-sm text-gray-500">© 2026 数据平台 保留所有权利</p>
+        </div>
+    </footer>
+
+    <script>
+        let currentYear = 2026;
+        let currentMonth = 5;
+        let currentUsername = '';
+        let currentRole = '';
+        let scheduleData = null;
+        let changes = {};
+        let daysInMonth = [];
+        let chartInstance = null;
+        let selectedChartDate = null;
+
+        const shiftOptions = [
+            { value: '', label: '--' },
+            { value: 'dvir', label: 'dvir' },
+            { value: '晚班dvir', label: '晚班dvir' },
+            { value: '0.5dvir', label: '0.5dvir' },
+            { value: 'dvir剔除0.5天', label: 'dvir剔除0.5天' },
+            { value: 'dvir剔除1天', label: 'dvir剔除1天' },
+            { value: '电退', label: '电退' },
+            { value: '晚班电退', label: '晚班电退' },
+            { value: '0.5电退', label: '0.5电退' },
+            { value: '电退剔除0.5天', label: '电退剔除0.5天' },
+            { value: '电退剔除1天', label: '电退剔除1天' },
+            { value: '逻辑定责', label: '逻辑定责' },
+            { value: '一线回复', label: '一线回复' },
+            { value: '病假', label: '病假' },
+            { value: '休', label: '休' },
+            { value: '离职', label: '离职' }
+        ];
+
+        const shiftCategoryMap = {
+            'dvir': 'dvir',
+            '晚班dvir': 'dvir',
+            '0.5dvir': 'dvir',
+            'dvir剔除0.5天': 'dvir',
+            'dvir剔除1天': 'dvir',
+            '电退': '电退',
+            '晚班电退': '电退',
+            '0.5电退': '电退',
+            '电退剔除0.5天': '电退',
+            '电退剔除1天': '电退',
+            '逻辑定责': '逻辑定责',
+            '一线回复': '一线回复',
+            '病假': '病假',
+            '休': '休',
+            '离职': '离职',
+            '': '其他'
+        };
+
+        const categoryColors = {
+            'dvir': '#6366f1',
+            '电退': '#22c55e',
+            '逻辑定责': '#f59e0b',
+            '一线回复': '#a855f7',
+            '病假': '#3b82f6',
+            '休': '#6b7280',
+            '其他': '#94a3b8'
+        };
+
+        function getShiftCategory(shift) {
+            if (!shift) return '其他';
+            return shiftCategoryMap[shift] || '其他';
+        }
+
+        function isEmployeeResigned(employeeName) {
+            const schedules = scheduleData.schedules || {};
+            
+            for (const key in changes) {
+                if (key.startsWith(employeeName + '_') && changes[key] === '离职') {
+                    return true;
+                }
+            }
+            
+            for (const key in schedules) {
+                if (key.startsWith(employeeName + '_') && schedules[key] === '离职') {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        function calculateShiftDistribution(dateStr) {
+            if (!scheduleData || !scheduleData.employees || !scheduleData.schedules) {
+                return [];
+            }
+
+            const employees = scheduleData.employees;
+            const schedules = scheduleData.schedules;
+            const distribution = {};
+            let totalValid = 0;
+
+            employees.forEach(emp => {
+                const empName = emp.姓名 || '';
+                
+                if (isEmployeeResigned(empName)) {
+                    return;
+                }
+
+                const scheduleKey = `${empName}_${dateStr}`;
+                const shift = changes[scheduleKey] || schedules[scheduleKey] || '';
+                
+                if (shift === '离职') {
+                    return;
+                }
+                
+                const category = getShiftCategory(shift);
+
+                if (!distribution[category]) {
+                    distribution[category] = 0;
+                }
+                distribution[category]++;
+                totalValid++;
+            });
+
+            return Object.entries(distribution).map(([name, count]) => ({
+                name,
+                value: count,
+                percentage: totalValid > 0 ? ((count / totalValid) * 100).toFixed(2) : '0.00'
+            }));
+        }
+
+        function initChart() {
+            const chartDom = document.getElementById('shiftChart');
+            if (!chartDom) return;
+
+            chartInstance = echarts.init(chartDom);
+            updateChart();
+        }
+
+        function updateChart() {
+            if (!chartInstance || !selectedChartDate) return;
+
+            const data = calculateShiftDistribution(selectedChartDate);
+
+            const option = {
+                tooltip: {
+                    trigger: 'item',
+                    formatter: function(params) {
+                        return `${params.name}: ${params.value}人 (${params.data.percentage}%)`;
+                    }
+                },
+                legend: {
+                    top: '5%',
+                    left: 'center'
+                },
+                series: [
+                    {
+                        name: '班次分布',
+                        type: 'pie',
+                        radius: ['40%', '70%'],
+                        avoidLabelOverlap: false,
+                        itemStyle: {
+                            borderRadius: 10,
+                            borderColor: '#fff',
+                            borderWidth: 2
+                        },
+                        label: {
+                            show: true,
+                            formatter: function(params) {
+                                return `${params.name}: ${params.value} (${params.data.percentage}%)`;
+                            }
+                        },
+                        emphasis: {
+                            label: {
+                                show: true,
+                                fontSize: 16,
+                                fontWeight: 'bold'
+                            }
+                        },
+                        labelLine: {
+                            show: true
+                        },
+                        data: data.map(item => ({
+                            name: item.name,
+                            value: item.value,
+                            percentage: item.percentage,
+                            itemStyle: { color: categoryColors[item.name] || '#94a3b8' }
+                        }))
+                    }
+                ]
+            };
+
+            chartInstance.setOption(option, true);
+        }
+
+        function setDefaultChartDate() {
+            const today = new Date();
+            const year = today.getFullYear();
+            const month = String(today.getMonth() + 1).padStart(2, '0');
+            const day = String(today.getDate()).padStart(2, '0');
+            selectedChartDate = `${year}-${month}-${day}`;
+            
+            const datePicker = document.getElementById('chartDatePicker');
+            if (datePicker) {
+                datePicker.value = selectedChartDate;
+            }
+        }
+
+        function getUrlParams() {
+            const params = {};
+            const urlParams = new URLSearchParams(window.location.search);
+            urlParams.forEach((value, key) => {
+                params[key] = decodeURIComponent(value);
+            });
+            return params;
+        }
+
+        function getDaysInMonth(year, month) {
+            return new Date(year, month, 0).getDate();
+        }
+
+        function formatDateStr(year, month, day) {
+            return `${year}-${month.toString().padStart(2, '0')}-${day.toString().padStart(2, '0')}`;
+        }
+
+        function getWeekday(year, month, day) {
+            return new Date(year, month - 1, day).getDay();
+        }
+
+        function getShiftClass(shift) {
+            if (!shift) return 'bg-gray-100 text-gray-400';
+            const shiftLower = shift.toLowerCase();
+            if (shiftLower.includes('dvir') && !shiftLower.includes('电退')) {
+                return 'shift-dvir';
+            } else if (shiftLower.includes('电退')) {
+                return 'shift-electric';
+            } else if (shiftLower.includes('休') && !shiftLower.includes('电退')) {
+                return 'shift-rest';
+            } else if (shiftLower.includes('病假')) {
+                return 'shift-leave';
+            } else if (shiftLower.includes('逻辑')) {
+                return 'shift-logic';
+            } else if (shiftLower.includes('离职')) {
+                return 'shift-resign';
+            }
+            return 'bg-gray-100 text-gray-700';
+        }
+
+        function getStatus(employeeName) {
+            const schedules = scheduleData.schedules || {};
+            for (const key in schedules) {
+                if (key.startsWith(employeeName + '_') && schedules[key] === '离职') {
+                    return '<span class="px-2 py-0.5 bg-red-100 text-red-700 rounded text-[10px]">已离职</span>';
+                }
+            }
+            return '<span class="px-2 py-0.5 bg-green-100 text-green-700 rounded text-[10px]">在职</span>';
+        }
+
+        function buildShiftSelect(date, employee, currentValue) {
+            let options = '<option value="">--</option>';
+            shiftOptions.forEach(opt => {
+                const selected = opt.value === currentValue ? 'selected' : '';
+                options += `<option value="${opt.value}" ${selected}>${opt.label}</option>`;
+            });
+            return `<select class="shift-select w-full text-sm border-0 rounded px-2 py-1 focus:outline-none focus:ring-2 focus:ring-primary ${getShiftClass(currentValue)}" data-date="${date}" data-employee="${employee}">${options}</select>`;
+        }
+
+        async function loadScheduleData() {
+            try {
+                document.getElementById('loadingState').classList.remove('hidden');
+                document.getElementById('errorState').classList.add('hidden');
+                document.getElementById('scheduleContainer').classList.add('hidden');
+
+                const response = await fetch(`${window.AppConfig.getApiUrl('/api/schedule/admin')}?username=${encodeURIComponent(currentUsername)}&year=${currentYear}&month=${currentMonth}`);
+                const data = await response.json();
+
+                if (data.success) {
+                    scheduleData = data.data;
+                    changes = {};
+                    daysInMonth = [];
+                    for (let d = 1; d <= getDaysInMonth(currentYear, currentMonth); d++) {
+                        daysInMonth.push(d);
+                    }
+                    renderTable();
+                    document.getElementById('loadingState').classList.add('hidden');
+                    document.getElementById('scheduleContainer').classList.remove('hidden');
+                    scrollToToday();
+                    
+                    setDefaultChartDate();
+                    initChart();
+                } else {
+                    throw new Error(data.message || '加载班表失败');
+                }
+            } catch (error) {
+                console.error('加载班表失败:', error);
+                document.getElementById('loadingState').classList.add('hidden');
+                document.getElementById('errorState').classList.remove('hidden');
+                document.getElementById('errorMessage').textContent = error.message || '加载班表数据失败';
+            }
+        }
+
+        function renderTable() {
+            const today = new Date();
+            const isCurrentMonth = today.getFullYear() === currentYear && today.getMonth() + 1 === currentMonth;
+            const todayDate = today.getDate();
+            const employees = scheduleData.employees || [];
+            const schedules = scheduleData.schedules || {};
+
+            // 计算在职和离职人数
+            let activeCount = 0;
+            let resignedCount = 0;
+            employees.forEach(emp => {
+                if (isEmployeeResigned(emp.姓名 || '')) {
+                    resignedCount++;
+                } else {
+                    activeCount++;
+                }
+            });
+            document.getElementById('employeeCount').textContent = `在职: ${activeCount} 人 | 离职: ${resignedCount} 人`;
+            document.getElementById('managerInfo').textContent = `管理员：${currentUsername} | 管辖 ${employees.length} 名员工`;
+
+            let headerHtml = `<tr>
+                <th class="border border-gray-300 bg-gray-100 px-3 py-2 text-left sticky left-0 z-20 font-semibold text-gray-700 whitespace-nowrap min-w-[80px]">姓名</th>
+                <th class="border border-gray-300 bg-gray-100 px-3 py-2 text-center sticky left-[80px] z-20 font-semibold text-gray-700 whitespace-nowrap min-w-[80px]">工号</th>
+                <th class="border border-gray-300 bg-gray-100 px-3 py-2 text-center sticky left-[160px] z-20 font-semibold text-gray-700 whitespace-nowrap w-[100px] min-w-[100px]">人员状态</th>`;
+
+            daysInMonth.forEach(day => {
+                const dateStr = formatDateStr(currentYear, currentMonth, day);
+                const weekday = getWeekday(currentYear, currentMonth, day);
+                const isWeekend = weekday === 0 || weekday === 6;
+                const isToday = isCurrentMonth && day === todayDate;
+
+                let thClass = 'border border-gray-300 px-2 py-2 text-center text-xs font-medium min-w-[140px] max-w-[140px] ';
+                if (isToday) {
+                    thClass += 'today-header';
+                } else if (isWeekend) {
+                    thClass += 'weekend-header text-gray-600';
+                } else {
+                    thClass += 'bg-white text-gray-700';
+                }
+
+                headerHtml += `<th class="${thClass}">${day}<br><span class="text-[10px] font-normal">${['一','二','三','四','五','六','日'][weekday]}</span></th>`;
+            });
+            headerHtml += '</tr>';
+            document.getElementById('tableHeader').innerHTML = headerHtml;
+
+            let bodyHtml = '';
+            employees.forEach((emp, index) => {
+                const empName = emp.姓名 || '';
+                const empId = emp.工号 || '-';
+                const bgColor = index % 2 === 0 ? 'bg-white' : 'bg-gray-50';
+
+                bodyHtml += `<tr class="${bgColor} hover:bg-blue-50 transition-colors">
+                    <td class="border border-gray-300 px-3 py-2 sticky left-0 z-10 font-medium text-gray-800 whitespace-nowrap ${index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}">${empName}</td>
+                    <td class="border border-gray-300 px-3 py-2 sticky left-[80px] z-10 text-xs text-gray-500 whitespace-nowrap ${index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}">${empId}</td>
+                    <td class="border border-gray-300 px-2 py-2 text-center sticky left-[160px] z-10 text-xs whitespace-nowrap ${index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}">${getStatus(empName)}</td>`;
+
+                daysInMonth.forEach(day => {
+                    const dateStr = formatDateStr(currentYear, currentMonth, day);
+                    const weekday = getWeekday(currentYear, currentMonth, day);
+                    const isWeekend = weekday === 0 || weekday === 6;
+                    const isToday = isCurrentMonth && day === todayDate;
+                    const scheduleKey = `${empName}_${dateStr}`;
+                    const originalShift = schedules[scheduleKey] || '';
+                    const displayShift = changes[scheduleKey] || originalShift;
+
+                    let tdClass = 'border border-gray-300 px-1 py-1 text-center min-w-[140px] max-w-[140px] ';
+                    if (isToday) {
+                        tdClass += 'bg-blue-50';
+                    } else if (isWeekend) {
+                        tdClass += 'bg-gray-100';
+                    }
+
+                    bodyHtml += `<td class="${tdClass}">${buildShiftSelect(dateStr, empName, displayShift)}</td>`;
+                });
+                bodyHtml += '</tr>';
+            });
+            document.getElementById('tableBody').innerHTML = bodyHtml;
+
+            document.querySelectorAll('.shift-select').forEach(select => {
+                select.addEventListener('change', function() {
+                    const employee = this.dataset.employee;
+                    const date = this.dataset.date;
+                    const key = `${employee}_${date}`;
+                    const originalValue = scheduleData.schedules[key] || '';
+
+                    if (this.value === originalValue) {
+                        delete changes[key];
+                    } else {
+                        changes[key] = this.value;
+                    }
+
+                    this.className = `shift-select w-full text-sm border-0 rounded px-2 py-1 focus:outline-none focus:ring-2 focus:ring-primary ${getShiftClass(this.value)}`;
+                    updateSaveButton();
+                    
+                    if (date === selectedChartDate) {
+                        updateChart();
+                    }
+                });
+            });
+            
+            updateSaveButton();
+        }
+
+        function updateSaveButton() {
+            const saveBtn = document.getElementById('saveBtn');
+            const changeKeys = Object.keys(changes);
+            if (changeKeys.length > 0) {
+                saveBtn.className = 'flex items-center px-4 py-2 bg-orange-500 hover:bg-orange-600 font-medium rounded-lg transition-colors';
+            } else {
+                saveBtn.className = 'flex items-center px-4 py-2 bg-gray-300 hover:bg-gray-400 text-gray-700 font-medium rounded-lg transition-colors';
+            }
+        }
+
+        async function exportSchedule() {
+            try {
+                const url = `${window.AppConfig.getApiUrl('/api/schedule/export')}?year=${currentYear}&month=${currentMonth}`;
+                window.open(url, '_blank');
+            } catch (error) {
+                console.error('导出失败:', error);
+                alert('导出失败: ' + (error.message || '未知错误'));
+            }
+        }
+
+        async function saveChanges() {
+            const changeKeys = Object.keys(changes);
+            if (changeKeys.length === 0) {
+                alert('没有需要保存的修改');
+                return;
+            }
+
+            try {
+                document.getElementById('saveBtn').disabled = true;
+                document.getElementById('saveBtn').innerHTML = '<i class="fa fa-spinner fa-spin mr-1"></i> 保存中...';
+
+                const response = await fetch(window.AppConfig.getApiUrl('/api/schedule/update'), {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        username: currentUsername,
+                        year: currentYear,
+                        month: currentMonth,
+                        changes: changes
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    document.getElementById('saveSuccess').classList.remove('hidden');
+                    setTimeout(() => {
+                        document.getElementById('saveSuccess').classList.add('hidden');
+                    }, 3000);
+
+                    if (!scheduleData.schedules) { scheduleData.schedules = {}; }
+                    for (const key in changes) {
+                        scheduleData.schedules[key] = changes[key];
+                    }
+                    changes = {};
+                    renderTable();
+                    updateSaveButton();
+                    updateChart();
+                } else {
+                    throw new Error(result.message || '保存失败');
+                }
+            } catch (error) {
+                console.error('保存失败:', error);
+                document.getElementById('saveError').classList.remove('hidden');
+                setTimeout(() => {
+                    document.getElementById('saveError').classList.add('hidden');
+                }, 3000);
+            } finally {
+                document.getElementById('saveBtn').disabled = false;
+                document.getElementById('saveBtn').innerHTML = '<i class="fa fa-save mr-1"></i> 保存修改';
+            }
+        }
+
+        function changeMonth(delta) {
+            currentMonth += delta;
+            if (currentMonth > 12) {
+                currentMonth = 1;
+                currentYear++;
+            } else if (currentMonth < 1) {
+                currentMonth = 12;
+                currentYear--;
+            }
+            document.getElementById('pageTitle').textContent = `${currentYear}年${currentMonth}月 班表管理`;
+            loadScheduleData();
+        }
+
+        function goToToday() {
+            const today = new Date();
+            currentYear = today.getFullYear();
+            currentMonth = today.getMonth() + 1;
+            document.getElementById('pageTitle').textContent = `${currentYear}年${currentMonth}月 班表管理`;
+            loadScheduleData().then(() => {
+                scrollToToday();
+            });
+        }
+
+        function scrollToToday() {
+            const today = new Date();
+            const isCurrentMonth = today.getFullYear() === currentYear && today.getMonth() + 1 === currentMonth;
+            if (!isCurrentMonth) return;
+
+            const tableContainer = document.querySelector('.table-container');
+            if (!tableContainer) return;
+
+            const todayDate = today.getDate();
+            const cellWidth = 140;
+            const scrollPosition = Math.max(0, (todayDate - 4) * cellWidth);
+
+            setTimeout(() => {
+                tableContainer.scrollLeft = scrollPosition;
+            }, 100);
+        }
+
+        function safeLogout() {
+            window.location.replace('index.html');
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const params = getUrlParams();
+            currentUsername = params.username;
+            currentRole = params.role || 'user';
+
+            if (!currentUsername || params.role !== 'admin') {
+                window.location.replace('index.html');
+                return;
+            }
+
+            document.getElementById('usernameDisplay').textContent = currentUsername;
+
+            document.getElementById('backToDashboard').addEventListener('click', function(e) {
+                e.preventDefault();
+                const baseUrl = window.location.origin + window.location.pathname.replace('schedule_admin.html', '');
+                window.location.href = baseUrl + 'dashboard.html?username=' + encodeURIComponent(currentUsername) + '&role=' + encodeURIComponent(currentRole);
+            });
+
+            loadScheduleData();
+
+            document.getElementById('logoutBtn').addEventListener('click', function() {
+                if (confirm('确定要退出登录吗？')) {
+                    safeLogout();
+                }
+            });
+
+            document.getElementById('prevMonth').addEventListener('click', function() {
+                changeMonth(-1);
+            });
+
+            document.getElementById('nextMonth').addEventListener('click', function() {
+                changeMonth(1);
+            });
+
+            document.getElementById('todayBtn').addEventListener('click', function() {
+                goToToday();
+            });
+
+            document.getElementById('saveBtn').addEventListener('click', function() {
+                if (confirm('确定要保存所有修改吗？')) {
+                    saveChanges();
+                }
+            });
+
+            document.getElementById('exportBtn').addEventListener('click', function() {
+                exportSchedule();
+            });
+
+            document.getElementById('retryBtn').addEventListener('click', function() {
+                loadScheduleData();
+            });
+
+            const datePicker = document.getElementById('chartDatePicker');
+            if (datePicker) {
+                datePicker.addEventListener('change', function(e) {
+                    selectedChartDate = e.target.value;
+                    updateChart();
+                });
+            }
+
+            window.addEventListener('resize', function() {
+                if (chartInstance) {
+                    chartInstance.resize();
+                }
+            });
+
+            window.history.pushState(null, null, window.location.href);
+            window.addEventListener('popstate', function() {
+                window.history.pushState(null, null, window.location.href);
+            });
+        });
+    </script>
+</body>
+</html>
